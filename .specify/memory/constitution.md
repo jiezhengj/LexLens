@@ -1,3 +1,32 @@
+<!--
+SYNC IMPACT REPORT
+==================
+修订版本: 1.0.0 → 1.1.0
+修订类型: MINOR（对既有条款作实质性扩充，未移除或重新定义任何原则）
+
+变更条款:
+  - 「技术与平台约束 / 性能预算」: 原单条「首帧端到端 < 50 ms」拆为两档——
+    首帧可见 ≤150 ms、参数调整后热态重绘 ≤50 ms。
+  - 「技术与平台约束」: 新增覆盖层呈现模式规则（原地模式 / 面板模式由平台几何能力决定）。
+
+变更理由（全部基于实测）:
+  - 首帧 50 ms 不可达：实测 AX 查询 → 像素可见为 86.00 ms（备忘录）、107.82 ms（Terminal）、
+    130.70 ms（Chrome）。其中窗口创建 24–33 ms 与首帧合成提交 40–70 ms 属系统固定成本。
+  - 热态重绘实测 < 0.01 ms，50 ms 档成立。
+  - Android 的 AccessibilityService 只返回整段矩形，屏幕外节点退化为零高度，
+    SDK 37 的 ExtraRenderingInfo 无行/span 几何 API，WebView 内容上全部返回 null；
+    因此原地逐字/逐行重排在 Android 上不可实现，必须限定为面板模式。
+
+受影响产物:
+  - specs/001-reading-overlay-lens/spec.md：FR-022 已按本规则改写。
+  - specs/001-reading-overlay-lens/research/macos-feasibility.md
+  - specs/001-reading-overlay-lens/research/android-feasibility.md
+  - tools/bench/：为两档预算提供可复现的基准脚本。
+
+既有实现合规性: 项目尚无实现代码，无需整改项。
+
+批准: 项目所有者于 2026-12-01 确认拆分为两档预算。
+-->
 # LexLens Constitution
 
 ## Core Principles
@@ -113,13 +142,27 @@
 | Android | `AccessibilityService` + `canRetrieveWindowContent` | `TYPE_ACCESSIBILITY_OVERLAY` | 支持，需 Play 权限声明 |
 | iOS / iPadOS | 无 | 无 | **不支持**，MUST NOT 宣称 |
 
+- 覆盖层呈现模式 MUST 由目标平台**实际能取得的几何信息**决定，不得由产品假设决定：
+  - 能取得逐字符屏幕坐标时 MAY 使用**原地模式**（在原文字符位置上重排）；
+  - 只能取得整段区域、或完全取不到几何信息时 MUST 使用**面板模式**（独立面板内重排），
+    且 MUST NOT 对用户宣称"原文已被排开"。
+  - 实测结论：macOS 具备原地模式条件（原生文本区、`AXStaticText`、Safari text-marker）；
+    Android 的 `AccessibilityService` 只提供整段矩形，SDK 37 无逐行/逐字几何 API，
+    Android MUST 只提供面板模式。
 - macOS 分发 MUST 走开发者公证 + 独立分发；MUST NOT 承诺 Mac App Store 上架。
 - 跨平台抽象 MUST 在架构中显式存在（文本模型、坐标模型、覆盖层接口三层解耦），
   即使首发只做一个平台。
 
 ### 性能预算
 
-- 覆盖层首帧渲染端到端 **< 50 ms**（自触发到像素可见）。
+预算分两档，两档都必须满足，不得用其中一档的表现掩盖另一档的失败：
+
+- **首帧可见 ≤ 150 ms**：自用户触发到覆盖层像素真正上屏。实测固定成本为
+  窗口创建 24–33 ms + 首帧合成提交 40–70 ms，合计占三分之二，无法通过优化消除；
+  原目标 50 ms 在首帧上不可达，故改为 150 ms。
+- **参数调整后的热态重绘 ≤ 50 ms**：字距、词距、缩放等参数变化时的重新排版与重绘。
+  实测热态重绘 < 0.01 ms，此档有充足余量。
+- 基准脚本位于 `tools/bench/`，两档数字 MUST 可由其中的脚本复现。
 - 滚动时 MUST 立即隐藏覆盖层，滚动静止 **150 ms** 后重绘。MUST NOT 在滚动过程中
   实时追踪重绘。
 - 分词 MUST 增量进行：单次中文分词调用 MUST < 5 ms（典型段落），且 MUST 支持
@@ -203,4 +246,4 @@
 
 日常开发规范见 `AGENTS.md`；研究证据见 `docs/research/`。
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
