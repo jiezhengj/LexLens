@@ -1,50 +1,235 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version change: (template scaffold, no prior ratification) → 1.0.0
+Bump rationale: 首次批准。原 `.specify/memory/constitution.md` 为未填充的模板占位符，不存在
+  项目定制的旧条款，因此按初始采用处理，版本记为 1.0.0。
+
+Modified principles:
+  - [PRINCIPLE_1_NAME] → I. 证据分级约束（Evidence-Graded Claims）
+  - [PRINCIPLE_2_NAME] → II. 本地优先与最小外发（Local-First & Minimal Egress）
+  - [PRINCIPLE_3_NAME] → III. 非侵入式只读（Non-Invasive & Read-Only）
+  - [PRINCIPLE_4_NAME] → IV. 优雅降级（Graceful Degradation）
+  - [PRINCIPLE_5_NAME] → V. 可调不预设（Tunable over Opinionated）
+
+Added sections:
+  - [SECTION_2_NAME] → 技术与平台约束
+  - [SECTION_3_NAME] → 开发流程与质量门
+
+Removed sections: 无
+
+Follow-up TODOs:
+  - TODO(PLATFORM_MATRIX): 首个 Feature 落地时须在 `specs/<feature>/plan.md` 中确认首发平台
+    是 macOS 单平台还是 macOS + Windows 双平台；本宪法只约束"跨平台抽象必须存在"，不预设首发顺序。
+  - TODO(BENCHMARK_BASELINE): "端到端 <50ms" 与 "150ms 重绘" 两个性能预算目前来自产品讨论稿，
+    尚未在目标硬件上采集基线。首次实现须补充可复现的基准脚本与实测数据，届时按 PATCH 回写本文件的
+    性能条目。
+  - `docs/research/` 下的证据分级是本宪法第一章的执行依据，须随研究推进同步更新。
+-->
+
+# LexLens Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. 证据分级约束（Evidence-Graded Claims）
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+任何关于阅读障碍认知机制、干预疗效或人群特征的论断，MUST 能追溯到具体文献，并标注证据等级：
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- **A**：多研究、多样本、可重复，或已进入综述/元分析。
+- **B**：单个高质量研究（大样本或预注册），尚未广泛重复。
+- **C**：单个小样本研究，或仅在被试非目标人群上成立。
+- **D**：仅有理论/假说，或仅实验范式内的效应，无自然阅读证据。
+- **X**：查无实据，或与已有证据冲突。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+非协商规则：
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- **X 级主张 MUST NOT 出现在产品文案、代码注释、提交信息、设计文档或对用户的解释中。**
+  X 级条目只允许存在于 `docs/research/` 的核查记录里，且必须保留其被否证的说明。
+- **D 级主张 MAY 作为功能动机，但 MUST NOT 表述为"科学验证有效"。** 对应功能 MUST 默认关闭或
+  置于低优先级，并在 UI 上让用户自行判断效果。
+- **A/B 级主张写入产品文案时，MUST 同时给出可核验的出处**（作者、年份、期刊、样本量中至少三项）。
+- 每条主张 MUST 同时写明适用条件（语种、年龄、被试是否为阅读障碍者、是否测量了理解）。
+  "拼音文字研究结论"不得被默认为适用于中文；"正常成人被试"不得被默认为适用于阅读障碍儿童。
+- 证据状态 MUST 区分「现象存在」与「该人群该症状有数据」两件事。没有目标人群数据时，
+  MUST 如实写「未找到直接证据」，不得用相邻证据替代。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**理由**：本项目的全部价值建立在"可信"之上。用户已明确要求"不要有幻觉，不要瞎猜"。
+研究阶段已发现背景资料中大量把设计理念当成对照实验、把公司主页当成开源项目、
+把正常成人知觉现象当成阅读障碍症状的案例。若这些说法流入产品文案，项目就失去了立足点。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### II. 本地优先与最小外发（Local-First & Minimal Egress）
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- **文本捕获、中文分词、排版渲染 MUST 全部在端侧完成，不得依赖网络。** 断网时核心功能
+  MUST 完整可用。
+- 默认配置下 **MUST NOT 有任何外发请求**。包括但不限于：遥测、崩溃上报、模型调用、
+  字体/词库在线拉取、版本检查。若将来引入任何自动外发，MUST 默认关闭且首次启用时逐项明示。
+- 唯一允许的外发场景是**用户本次显式触发**的功能（如主动点击"AI 总结"）。此时：
+  - MUST 在发送前展示将要外发的具体文本范围；
+  - MUST 在发送前完成脱敏（去除可识别个人身份的实体）；
+  - MUST NOT 在用户不知情的情况下发送整屏或整文档内容。
+- 本地持久化 MUST 遵循最小化原则：不保存用户阅读内容原文，只保存排版参数与界面状态；
+  用户 MUST 能一键清除全部本地数据。
+- 日志 MUST NOT 记录用户正文。调试日志若需截取文本，MUST 只记录长度、字符类别等元信息。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**理由**：LexLens 读取的是用户屏幕上的一切——工作文档、私信、病历、银行页面。
+"全本地离线"是这个产品能被信任的前提，不是性能优化项。它同时也是对阅读障碍者的
+特殊保护：这类用户往往需要长期、反复使用辅助工具，累积的阅读轨迹本身就是敏感画像。
+
+### III. 非侵入式只读（Non-Invasive & Read-Only）
+
+- **MUST NOT 修改任何其他应用的界面、内容、设置、文件或数据。** 不注入进程、不改写 DOM、
+  不替换字体文件、不调整系统显示设置。
+- 实现路径 MUST 限定为：读取平台无障碍树（macOS `AXUIElement` / Windows UI Automation /
+  Android `AccessibilityService`）→ 在本进程内计算 → 用**独立覆盖层**渲染。
+- 覆盖层 MUST 满足：
+  - 点击穿透（macOS `ignoresMouseEvents`、Windows `WS_EX_TRANSPARENT`、
+    Android `TYPE_ACCESSIBILITY_OVERLAY` 的等价配置），下层应用 MUST 保持完全可交互；
+  - 可一键隐藏/退出，退出后 MUST 不留任何残留窗口、残留权限提示或残留输入法状态；
+  - MUST NOT 在用户未启用时抢占焦点、改变光标位置或打断输入。
+- 权限申请 MUST 遵循最小必要：只申请完成当前功能所需的无障碍/辅助功能权限，
+  MUST NOT 打包申请与本功能无关的权限。
+- 覆盖层 MUST NOT 遮挡系统级关键 UI（登录框、权限对话框、安全提示）。
+
+**理由**：用户明确指出"修改别人的排版不可能"，这是产品成立的物理约束。
+只读 + 独立渲染不仅是技术选择，也是法律与信任边界——一旦开始改写他人应用，
+就同时越过了平台条款与用户预期两道线。
+
+### IV. 优雅降级（Graceful Degradation）
+
+- 每个支持的平台 MUST 具备两级文本获取：**无障碍树优先，OCR 兜底**。
+  OCR 不是可选优化，而是必需路径——自绘 Canvas 界面（飞书、Notion、微信内置浏览器、
+  扫描版 PDF）在无障碍树下会返回空值或整块图片。
+- 当无障碍树返回空、不完整、或与可见文本明显不符时，MUST 在无用户干预的情况下
+  切换到 OCR，并 MUST 在 UI 上以一个不打断的轻量标识告知当前处于兜底模式。
+- 任何"目标应用 + 目标平台"组合 MUST NOT 出现无响应、静默失败或错误渲染。
+  无法支持时 MUST 显式说明原因（权限未授 / 该应用不暴露文本 / 该区域为图像且 OCR 未就绪）。
+- 权限缺失 MUST 引导用户到确切的系统设置路径，MUST NOT 只报"权限不足"。
+- 平台支持声明 MUST 诚实：iOS/iPadOS 无全局文本读取权限，MUST NOT 宣称支持。
+
+**理由**：经核查，四种平台组合中只有 macOS、Windows、Android 可行，iOS 不可行；
+而即使在前三个平台上，自绘界面也会让无障碍树失效。产品面对的不是理想环境，
+而是一堆不配合的第三方应用。降级路径的完整性直接决定用户是"偶尔用不了"
+还是"完全用不了"。
+
+### V. 可调不预设（Tunable over Opinionated）
+
+- 阅读障碍是**异质**的。经核实，不同亚型在语音、正字法、语素、快速命名、视觉注意广度、
+  视觉拥挤上各有缺陷，且缺陷组合因人而异。**不存在对所有人都最优的一组排版参数。**
+- 因此所有影响可读性的参数（词距、字距、行高、行宽、字号、背景色、聚焦范围、
+  遮罩样式）MUST 可调，且：
+  - **字距/词距 MUST 连续可调**，不得只提供"小/中/大"三档。经核实，字距与阅读时间呈
+    **非线性**关系，对阅读障碍者存在最优点，过大反而更慢——固定档位会系统性地
+    把一部分用户推到错误的一侧。
+  - 调整 MUST 实时预览，MUST NOT 需要重启或重新打开目标应用才能生效。
+  - 参数 MUST 持久化并按应用分别记忆（不同应用的最优值不同）。
+- **MUST NOT 硬编码任何"科学最佳值"作为不可更改的默认值。** 默认值只代表一个安全的起点，
+  且 MUST 可被用户替换。
+- 所有 D 级证据支撑的功能（方向锚定、首字加重、词序提示等）MUST 默认关闭，
+  并在设置中如实标注「证据有限，效果因人而异」。
+
+**理由**：研究核查的结论是——证据最硬的干预恰好是排版类（字距、行聚焦、微词距），
+而人群异质性意味着这些参数的"正确答案"只能由用户自己找到。把参数锁死等于
+把一个证据最强的能力变成只对一小部分人有效的功能。
+
+## 技术与平台约束
+
+### 平台矩阵
+
+| 平台 | 全局文本获取 | 覆盖层 | 状态 |
+| --- | --- | --- | --- |
+| macOS | `AXUIElement` + `kAXBoundsForRangeParameterizedAttribute` | 无边框 `NSWindow` + `ignoresMouseEvents` | 支持 |
+| Windows | UI Automation `TextPatternRange.GetBoundingRectangles` | `WS_EX_LAYERED` + `WS_EX_TRANSPARENT` | 支持 |
+| Android | `AccessibilityService` + `canRetrieveWindowContent` | `TYPE_ACCESSIBILITY_OVERLAY` | 支持，需 Play 权限声明 |
+| iOS / iPadOS | 无 | 无 | **不支持**，MUST NOT 宣称 |
+
+- macOS 分发 MUST 走开发者公证 + 独立分发；MUST NOT 承诺 Mac App Store 上架。
+- 跨平台抽象 MUST 在架构中显式存在（文本模型、坐标模型、覆盖层接口三层解耦），
+  即使首发只做一个平台。
+
+### 性能预算
+
+- 覆盖层首帧渲染端到端 **< 50 ms**（自触发到像素可见）。
+- 滚动时 MUST 立即隐藏覆盖层，滚动静止 **150 ms** 后重绘。MUST NOT 在滚动过程中
+  实时追踪重绘。
+- 分词 MUST 增量进行：单次中文分词调用 MUST < 5 ms（典型段落），且 MUST 支持
+  只处理新可见区域而非全文。
+- 常驻内存目标 MUST 在实现时给出实测值并写入 `plan.md`；超预算必须说明理由。
+- 所有性能数字 MUST 有可复现的基准脚本支撑。尚未采集基线的数字 MUST 标注为待验证。
+
+### 技术选型约束
+
+- 中文分词 MUST 选用可嵌入、可离线、许可清晰的分词器（`messense/jieba-rs` 或等价方案）。
+  MUST NOT 在运行时依赖任何在线分词 API。
+- 排版 MUST **不插入半角空格**，改用微词距渲染。经核实，非词间空格对所有被试组都有代价。
+- 字体 MUST 使用系统字体或可自由分发的字体；**MUST NOT 内置 OpenDyslexic/Dyslexie 作为默认**
+  （经核实无速度或准确性获益，部分指标更差），MAY 作为可选偏好保留并标注证据状态。
+
+## 开发流程与质量门
+
+### 文档语言
+
+本项目全部流程文档（Constitution、Feature SDD、Bug Fix、Assessment 产物）使用**简体中文**。
+命令、路径、代码标识符、产品名与官方术语保留原文。
+
+### 证据门
+
+- `spec.md` 中出现任何研究结论时，MUST 引用 `docs/research/` 中对应的证据条目编号或文献。
+- 评审时 MUST 检查：是否存在 X 级主张；A/B 级主张是否给出了出处；是否把语种/人群
+  的适用范围写清楚。
+- 新增研究结论 MUST 先写入 `docs/research/` 并标注等级，再进入 feature 文档。
+  MUST NOT 在 feature 文档中首次引入未经核查的机制主张。
+
+### 隐私门
+
+- 任何引入网络请求的变更 MUST 在评审时单独说明：触发条件、外发内容、脱敏方式、
+  用户知情方式。缺任一项 MUST NOT 合并。
+- 任何新增日志 MUST 确认不包含用户正文。
+
+### 测试门
+
+- 降级路径 MUST 有测试：无障碍树返回空、返回部分内容、OCR 超时三种情况各至少一条。
+- 覆盖层点击穿透 MUST 有手工或自动化验证记录。
+- 性能预算变更 MUST 附基准数据。
+
+### 复杂度约束
+
+- 新增依赖 MUST 说明为什么现有依赖不能解决。
+- 新增平台 MUST 先完成前一个平台的降级路径与性能基准。
+- MUST NOT 为"将来可能用到"的能力预留抽象层；跨平台抽象只允许存在于
+  "文本模型 / 坐标模型 / 覆盖层接口"这三处已确认的分界点上。
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### 效力
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+本宪法高于项目内其他一切实践约定。当具体实现与本宪法冲突时，以本宪法为准；
+若本宪法本身被认为有问题，按修订程序修改，MUST NOT 绕过。
+
+### 修订程序
+
+1. 提出修订，说明要改哪一条、为什么、影响哪些既有 feature 或实现。
+2. 由项目所有者批准。
+3. 更新本文件，并在文件顶部保留本次修订的 Sync Impact Report，
+   直至该修订提交。
+4. 若修订使既有实现不合规，MUST 在批准时同时列出需要整改的项，
+   不得以"下次再改"结束。
+
+### 版本策略
+
+采用语义化版本 `MAJOR.MINOR.PATCH`：
+
+- **MAJOR**：移除或重新定义既有原则/治理条款，导致既有实践不再合规。
+- **MINOR**：新增原则或章节，或对既有条款作实质性扩充。
+- **PATCH**：措辞澄清、纠错、非语义性调整。
+
+### 合规审查
+
+- 每个 feature 在 `plan.md` 阶段 MUST 对照本宪法逐条自查，并在 `plan.md` 中记录结论。
+- 每次合并前 MUST 检查三项门：证据门、隐私门、测试门。
+- 发现违反时 MUST 记录在案，且 MUST NOT 以"临时""后续优化"为由合并。
+
+### 运行时指引
+
+日常开发规范见 `AGENTS.md`；研究证据见 `docs/research/`。
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
