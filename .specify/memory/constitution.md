@@ -1,32 +1,3 @@
-<!--
-SYNC IMPACT REPORT
-==================
-修订版本: 1.0.0 → 1.1.0
-修订类型: MINOR（对既有条款作实质性扩充，未移除或重新定义任何原则）
-
-变更条款:
-  - 「技术与平台约束 / 性能预算」: 原单条「首帧端到端 < 50 ms」拆为两档——
-    首帧可见 ≤150 ms、参数调整后热态重绘 ≤50 ms。
-  - 「技术与平台约束」: 新增覆盖层呈现模式规则（原地模式 / 面板模式由平台几何能力决定）。
-
-变更理由（全部基于实测）:
-  - 首帧 50 ms 不可达：实测 AX 查询 → 像素可见为 86.00 ms（备忘录）、107.82 ms（Terminal）、
-    130.70 ms（Chrome）。其中窗口创建 24–33 ms 与首帧合成提交 40–70 ms 属系统固定成本。
-  - 热态重绘实测 < 0.01 ms，50 ms 档成立。
-  - Android 的 AccessibilityService 只返回整段矩形，屏幕外节点退化为零高度，
-    SDK 37 的 ExtraRenderingInfo 无行/span 几何 API，WebView 内容上全部返回 null；
-    因此原地逐字/逐行重排在 Android 上不可实现，必须限定为面板模式。
-
-受影响产物:
-  - specs/001-reading-overlay-lens/spec.md：FR-022 已按本规则改写。
-  - specs/001-reading-overlay-lens/research/macos-feasibility.md
-  - specs/001-reading-overlay-lens/research/android-feasibility.md
-  - tools/bench/：为两档预算提供可复现的基准脚本。
-
-既有实现合规性: 项目尚无实现代码，无需整改项。
-
-批准: 项目所有者于 2026-12-01 确认拆分为两档预算。
--->
 # LexLens Constitution
 
 ## Core Principles
