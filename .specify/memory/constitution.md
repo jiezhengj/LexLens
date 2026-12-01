@@ -1,32 +1,3 @@
-<!--
-SYNC IMPACT REPORT
-==================
-Version change: (template scaffold, no prior ratification) → 1.0.0
-Bump rationale: 首次批准。原 `.specify/memory/constitution.md` 为未填充的模板占位符，不存在
-  项目定制的旧条款，因此按初始采用处理，版本记为 1.0.0。
-
-Modified principles:
-  - [PRINCIPLE_1_NAME] → I. 证据分级约束（Evidence-Graded Claims）
-  - [PRINCIPLE_2_NAME] → II. 本地优先与最小外发（Local-First & Minimal Egress）
-  - [PRINCIPLE_3_NAME] → III. 非侵入式只读（Non-Invasive & Read-Only）
-  - [PRINCIPLE_4_NAME] → IV. 优雅降级（Graceful Degradation）
-  - [PRINCIPLE_5_NAME] → V. 可调不预设（Tunable over Opinionated）
-
-Added sections:
-  - [SECTION_2_NAME] → 技术与平台约束
-  - [SECTION_3_NAME] → 开发流程与质量门
-
-Removed sections: 无
-
-Follow-up TODOs:
-  - TODO(PLATFORM_MATRIX): 首个 Feature 落地时须在 `specs/<feature>/plan.md` 中确认首发平台
-    是 macOS 单平台还是 macOS + Windows 双平台；本宪法只约束"跨平台抽象必须存在"，不预设首发顺序。
-  - TODO(BENCHMARK_BASELINE): "端到端 <50ms" 与 "150ms 重绘" 两个性能预算目前来自产品讨论稿，
-    尚未在目标硬件上采集基线。首次实现须补充可复现的基准脚本与实测数据，届时按 PATCH 回写本文件的
-    性能条目。
-  - `docs/research/` 下的证据分级是本宪法第一章的执行依据，须随研究推进同步更新。
--->
-
 # LexLens Constitution
 
 ## Core Principles
